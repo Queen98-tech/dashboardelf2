@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard | ELF METAL ART</title>
+  <style>
+    :root { --red: #cc1c1c; --bg: #f4f4f4; }
+    body { font-family: sans-serif; background: var(--bg); padding: 20px; }
+    .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h2 { color: var(--red); border-bottom: 2px solid var(--red); padding-bottom: 10px; }
+    input, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; display: block; }
+    .btn { background: var(--red); color: white; border: none; padding: 12px 20px; cursor: pointer; font-weight: bold; width: 100%; border-radius: 4px; margin-top: 10px; }
+    table { width: 100%; margin-top: 30px; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #ddd; padding: 12px; text-align: left; }
+    th { background: #eee; }
+    .btn-del { background: #ff4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+    .img-preview { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd; }
+    label { font-weight: bold; font-size: 0.9rem; color: #555; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>🛠 Dashboard Admin ELF Metal Art</h2>
+  
+  <div style="margin-bottom: 30px;">
+    <label>Nama Barang:</label>
+    <input type="text" id="nama" placeholder="Contoh: Pagar Laser Cutting">
+    
+    <label>Pilih Foto dari File Explorer:</label>
+    <input type="file" id="fotoInput" accept="image/*">
+    
+    <label>Deskripsi:</label>
+    <textarea id="deskripsi" placeholder="Deskripsi singkat..."></textarea>
+    
+    <button class="btn" onclick="tambah()">Tambah Barang Ke Katalog</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Foto</th>
+        <th>Nama</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="list-barang"></tbody>
+  </table>
+</div>
+
+<script>
+  let barang = JSON.parse(localStorage.getItem('katalog_elf')) || [];
+
+  function tampilkan() {
+    const list = document.getElementById('list-barang');
+    list.innerHTML = '';
+    barang.forEach((item, index) => {
+      list.innerHTML += `
+        <tr>
+          <td><img src="${item.foto}" class="img-preview"></td>
+          <td><strong>${item.nama}</strong></td>
+          <td><button class="btn-del" onclick="hapus(${index})">Hapus</button></td>
+        </tr>
+      `;
+    });
+    localStorage.setItem('katalog_elf', JSON.stringify(barang));
+  }
+
+  function tambah() {
+    const nama = document.getElementById('nama').value;
+    const fileInput = document.getElementById('fotoInput');
+    const deskripsi = document.getElementById('deskripsi').value;
+    const file = fileInput.files[0];
+
+    if (nama && file) {
+      const reader = new FileReader();
+      
+      // Proses file gambar jadi string Base64
+      reader.onload = function(e) {
+        const fotoBase64 = e.target.result;
+        barang.push({ nama, foto: fotoBase64, deskripsi });
+        tampilkan();
+        
+        // Reset Form
+        document.getElementById('nama').value = '';
+        document.getElementById('fotoInput').value = '';
+        document.getElementById('deskripsi').value = '';
+      };
+      
+      reader.readAsDataURL(file);
+    } else {
+      alert("Isi Nama Barang dan Pilih Foto dulu!");
+    }
+  }
+
+  function hapus(index) {
+    if(confirm("Hapus barang ini?")) {
+      barang.splice(index, 1);
+      tampilkan();
+    }
+  }
+
+  tampilkan();
+</script>
+
+</body>
+</html>
